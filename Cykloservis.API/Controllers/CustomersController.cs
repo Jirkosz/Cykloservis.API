@@ -1,4 +1,5 @@
 ﻿using Cykloservis.API.Entities;
+using Cykloservis.API.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Cykloservis.API.Controllers
@@ -7,31 +8,30 @@ namespace Cykloservis.API.Controllers
     [Route("api/customers")]
     public class CustomersController : ControllerBase
     {
-        private static readonly List<Customer> _customers = new List<Customer>
+        private readonly CustomerService _service;
+
+        public CustomersController(CustomerService service)
         {
-            new Customer { Id = 1, FirstName = "Jan", LastName = "Novák", Phone = "+420777111222", Email = "jan.novak@example.com" },
-            new Customer { Id = 2, FirstName = "Petr", LastName = "Svoboda", Phone = "+420608999888", Email = "petr.svoboda@example.com" },
-            new Customer { Id = 3, FirstName = "Eva", LastName = "Dvořáková", Phone = "+420731456789", Email = null }
-        };
+            _service = service;
+        }
 
         [HttpGet]
-        public ActionResult<List<Customer>> GetAll()
+        public async Task<ActionResult<IEnumerable<Customer>>> GetAll()
         {
-            return Ok(_customers);
+            var customers = await _service.GetAllAsync();
+            return Ok(customers);
         }
 
         [HttpGet("{id}")]
-        public ActionResult<Customer> GetById(int id)
+        public async Task<ActionResult<Customer>> GetById(int id)
         {
-            foreach (var c in _customers)
+            var customer = await _service.GetByIdAsync(id);
+            if (customer is null)
             {
-                if (c.Id == id)
-                {
-                    return Ok(c);
-                }
+                return NotFound();
             }
 
-            return NotFound();
+            return Ok(customer);
         }
-    }
-}
+    }   
+}  
